@@ -2,8 +2,6 @@
 
 Autonomous Financial Analyst researches technology and pharmaceutical companies and produces source-labeled briefings and same-sector comparisons. The Gradio app uses a shared LangGraph workflow for both sectors. [Live demo](https://shivmi-autonomous-financial-analyst.hf.space) · [Course submission and design evolution](SUBMISSION_SUMMARY_WITH_HLD.md)
 
-It follows [Hello Interview’s Agentic System Design Delivery Framework](https://www.hellointerview.com/learn/agentic-system-design/in-a-hurry/delivery).
-
 ## 1. Requirements
 
 ### Functional requirements

@@ -8,7 +8,7 @@ The course write-up traces the notebook from the base agent to retrieval and dom
 
 ## High-level architecture and workflow
 
-The architecture follows Hello Interview’s Agentic System Design Delivery Framework and describes the deployed Gradio application. [System design](docs/HLD.md) · [Architecture pillars](docs/HLD.md#architecture-pillars) · [Event sequence](docs/HLD.md#event-sequence) · [Hello Interview framework](https://www.hellointerview.com/learn/agentic-system-design/in-a-hurry/delivery)
+[System design](docs/HLD.md) · [Architecture pillars](docs/HLD.md#architecture-pillars) · [Event sequence](docs/HLD.md#event-sequence)
 
 ### Requirements
 
