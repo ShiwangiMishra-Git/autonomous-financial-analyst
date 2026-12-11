@@ -55,6 +55,8 @@ flowchart TD
 
 The two domain profiles use the same tool loop and citation checks. The tool layer uses Yahoo Finance, Tavily news search, sentiment analysis, Chroma retrieval, and ClinicalTrials.gov for pharma. Python calculates comparison scores from available evidence and marks missing values `N/A`. A citation issue that remains after retries is shown as a warning on the report.
 
+Read the [full design deep dives](docs/HLD.md#5-deep-dives).
+
 ### Evals
 
 The repository includes offline tests for citation authenticity, comparison routing, and partial evidence handling. Recorded notebook outputs illustrate both domain paths. [Tests](tests/) · [Evaluation details](docs/HLD.md#6-evals)
