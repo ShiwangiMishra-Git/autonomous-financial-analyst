@@ -59,6 +59,8 @@ The two domain profiles use the same tool loop and citation checks. The tool lay
 
 The repository includes offline tests for citation authenticity, comparison routing, and partial evidence handling. Recorded notebook outputs illustrate both domain paths. [Tests](tests/) · [Evaluation details](docs/HLD.md#6-evals)
 
+See the [demo timing report](docs/demo-timing-report.md) for benchmark results and recommendations.
+
 <details>
 <summary>Detailed request lifecycle</summary>
 
