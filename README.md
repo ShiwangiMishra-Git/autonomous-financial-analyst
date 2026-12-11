@@ -1,27 +1,70 @@
-Hugging Face demo link: https://shivmi-autonomous-financial-analyst.hf.space/ 
 # Autonomous Financial Analyst
 
 **Live demo:** [shivmi-autonomous-financial-analyst.hf.space](https://shivmi-autonomous-financial-analyst.hf.space) ([Space page](https://huggingface.co/spaces/shivMi/autonomous-financial-analyst))
 
-A LangGraph-based agentic financial research assistant, built as part of John Hopkins Agentic AI program. The base agent is built up in increasing sophistication (reactive → goal-oriented → full charter), then extended with RAG over private company documents, and further extended with a unified router that dispatches technology and pharma research questions through one shared agent/tools/citation-validator graph.
+A financial research assistant built with LangGraph. It routes technology and pharmaceutical questions through a shared workflow that gathers evidence, produces research summaries or deterministic comparisons, and checks citations.
 
-Full write-up (architecture, trade-offs, limitations, future scope): [docs/SUBMISSION_SUMMARY_WITH_HLD.md](docs/SUBMISSION_SUMMARY_WITH_HLD.md).
+The course write-up traces the notebook from the base agent to retrieval and domain routing. [Course submission](docs/SUBMISSION_SUMMARY_WITH_HLD.md)
 
-## Architecture
+## High-level architecture and workflow
 
-```text
-User Question → Unified Query Router → Technology / Pharma AgentProfile
-                                              ↓
-                          Shared Graph: Agent ↔ Tools ↔ Citation Validator
-                                              ↓
-                                      Validated Response
+The architecture follows Hello Interview’s Agentic System Design Delivery Framework and describes the deployed Gradio application. [System design](docs/HLD.md) · [Architecture pillars](docs/HLD.md#architecture-pillars) · [Event sequence](docs/HLD.md#event-sequence) · [Hello Interview framework](https://www.hellointerview.com/learn/agentic-system-design/in-a-hurry/delivery)
+
+### Requirements
+
+Answer supported technology or pharmaceutical research questions, show the evidence used, and produce repeatable company comparisons. Surface missing data, unsupported companies, and unresolved citation problems in the response.
+
+### Core entities
+
+Each conversation has a session ID. A domain profile defines its available tools and research prompt. A turn records the user question, tool results, and final report or comparison.
+
+### System interface
+
+The browser client sends a question or follow-up to the application server and displays progress and the response. Starting a new chat creates a new session.
+
+### High-level design
+
+```mermaid
+flowchart TD
+    Client["Browser client (Gradio)"] -->|Submit question| Server
+    subgraph Backend["Application server (one Python process)"]
+        Server["Query router<br/>Resolve domain and company"] -->|Technology or pharma profile| Agent
+        Server -->|Unsupported or mixed request| Notice["Return scope or coverage guidance"]
+        subgraph Workflow["Workflow boundary"]
+            Agent["Workflow orchestrator (LangGraph)<br/>Plan research and assemble the answer"]
+            Agent -->|Select tools| Evidence["Evidence and deterministic scoring<br/>Public data and retrieved documents"]
+            Evidence -->|Tool results| Agent
+            Agent --> Verify["Validation and quality gate<br/>Check citations against tool results"]
+            Verify -->|Bounded citation correction| Agent
+        end
+    end
+    Verify --> Result["Research response<br/>Report, comparison, or citation warning"]
+    Notice --> Result
+
+    classDef access fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef workflow fill:#ede9fe,stroke:#7c3aed,color:#2e1065
+    classDef validation fill:#dcfce7,stroke:#15803d,color:#14532d
+    class Client,Server,Result access
+    class Agent,Evidence workflow
+    class Verify validation
+    style Backend fill:transparent,stroke:#64748b,stroke-width:2px
+    style Workflow fill:transparent,stroke:#7c3aed,stroke-width:2px
 ```
+
+### Deep dives
+
+The two domain profiles use the same tool loop and citation checks. The tool layer uses Yahoo Finance, Tavily news search, sentiment analysis, Chroma retrieval, and ClinicalTrials.gov for pharma. Python calculates comparison scores from available evidence and marks missing values `N/A`. A citation issue that remains after retries is shown as a warning on the report.
+
+### Evals
+
+The repository includes offline tests for citation authenticity, comparison routing, and partial evidence handling. Recorded notebook outputs illustrate both domain paths. [Tests](tests/) · [Evaluation details](docs/HLD.md#6-evals)
+
+<details>
+<summary>Detailed request lifecycle</summary>
 
 ![Full request lifecycle diagram](diagrams/full_lifecycle_diagram.png)
 
-**Tools:** stock price/history (`yfinance`), news search (Tavily), LLM sentiment analysis, RAG over private tech/pharma documents (Chroma), clinical-trial search (pharma), and deterministic comparison scoring (never LLM-computed).
-
-**Notable decisions:** one shared graph reused across domains instead of separate pipelines (avoids guardrail drift); bounded tool/retry loops that fail closed; missing evidence marked `N/A`, never `0`; unsupported companies always flagged, never silently scored.
+</details>
 
 ## Example output
 
@@ -37,7 +80,8 @@ Real recorded turns from the notebook's chat panel — technology (public-tool s
 - `content/` — RAG source data and pre-built vector stores (tracked via Git LFS): `Companies-AI-Initiatives.zip` + `vectorstore_technology/` (technology) and `pharma_rag_official_sources.zip` + `vectorstore_pharma/` (pharma filings).
 - `tests/` — deterministic tests for notebook-support code.
 - `diagrams/` — architecture diagrams and example output.
-- `docs/SUBMISSION_SUMMARY_WITH_HLD.md` — full HLD write-up.
+- `docs/HLD.md` — deployed architecture, workflow, and evaluation design.
+- `docs/SUBMISSION_SUMMARY_WITH_HLD.md` — course submission write-up.
 - `hf_spaces/autonomous-financial-analyst/` — the deployed [Hugging Face Space](https://huggingface.co/spaces/shivMi/autonomous-financial-analyst) (Gradio app), extracted from the notebook into a UI-agnostic `financial_analyst/` package. This is a **git submodule** with its own remote/history — a plain `git clone` of this repo leaves it empty; use `git clone --recurse-submodules`, or `git submodule update --init` afterward, to fetch it.
 
 ## Setup
